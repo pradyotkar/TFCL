@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TwinFab | AI-Powered Digital Twins for Semiconductor Manufacturing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Satoshi:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-primary: #0A4FFF;
+            --color-secondary: #00D9FF;
+            --color-accent: #FF3D71;
+            --color-dark: #0A0E27;
+            --color-darker: #050714;
+            --color-light: #F8FAFC;
+            --color-gray: #64748B;
+            --color-border: rgba(255, 255, 255, 0.1);
+            --gradient-primary: linear-gradient(135deg, #0A4FFF 0%, #00D9FF 100%);
+            --gradient-mesh: radial-gradient(at 0% 0%, rgba(10, 79, 255, 0.15) 0px, transparent 50%),
+                             radial-gradient(at 100% 0%, rgba(0, 217, 255, 0.1) 0px, transparent 50%),
+                             radial-gradient(at 100% 100%, rgba(255, 61, 113, 0.08) 0px, transparent 50%),
+                             radial-gradient(at 0% 100%, rgba(10, 79, 255, 0.12) 0px, transparent 50%);
+            --font-display: 'Clash Display', sans-serif;
+            --font-body: 'Satoshi', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--color-darker);
+            color: var(--color-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .grain-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.03;
+            z-index: 9999;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            background: rgba(5, 7, 20, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+        }
+
+        nav.scrolled {
+            background: rgba(5, 7, 20, 0.95);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.2rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            align-items: center;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--color-light);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--color-secondary);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient-primary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .cta-button {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 0.75rem 1.75rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(10, 79, 255, 0.3);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(10, 79, 255, 0.4);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            background: var(--color-darker);
+            padding-top: 80px;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-mesh);
+            animation: meshMove 20s ease-in-out infinite;
+        }
+
+        @keyframes meshMove {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .hero-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 2;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .hero-content {
+            animation: fadeInUp 1s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .eyebrow {
+            display: inline-block;
+            color: var(--color-secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(0, 217, 255, 0.1);
+            border-radius: 20px;
+            border: 1px solid rgba(0, 217, 255, 0.2);
+        }
+
+        h1 {
+            font-family: var(--font-display);
+            font-size: 4.5rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #FFFFFF 0%, #94A3B8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-description {
+            font-size: 1.25rem;
+            color: var(--color-gray);
+            margin-bottom: 2.5rem;
+            line-height: 1.7;
+            max-width: 600px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 1.1rem 2.5rem;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 30px rgba(10, 79, 255, 0.3);
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(10, 79, 255, 0.4);
+        }
+
+        .btn-secondary {
+            color: var(--color-light);
+            padding: 1.1rem 2.5rem;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.05rem;
+            transition: all 0.3s ease;
+            border: 2px solid var(--color-border);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--color-secondary);
+            background: rgba(0, 217, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Hero Visual */
+        .hero-visual {
+            position: relative;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        .digital-twin-viz {
+            background: rgba(10, 14, 39, 0.6);
+            border: 1px solid var(--color-border);
+            border-radius: 20px;
+            padding: 3rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .digital-twin-viz::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(10, 79, 255, 0.1) 90deg, transparent 180deg);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .viz-grid {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .viz-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .viz-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--color-primary);
+            transform: translateY(-4px);
+        }
+
+        .viz-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .viz-title {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .viz-desc {
+            font-size: 0.85rem;
+            color: var(--color-gray);
+            line-height: 1.5;
+        }
+
+        /* Section Styles */
+        section {
+            padding: 8rem 2rem;
+            position: relative;
+        }
+
+        .section-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 5rem;
+        }
+
+        .section-label {
+            color: var(--color-secondary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            font-family: var(--font-display);
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .section-description {
+            font-size: 1.2rem;
+            color: var(--color-gray);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* Benefits Grid */
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .benefit-card {
+            background: linear-gradient(135deg, rgba(10, 14, 39, 0.8) 0%, rgba(10, 14, 39, 0.4) 100%);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
+            padding: 2.5rem;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .benefit-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--gradient-primary);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .benefit-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .benefit-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--color-primary);
+            box-shadow: 0 20px 60px rgba(10, 79, 255, 0.2);
+        }
+
+        .benefit-icon {
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-primary);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .benefit-card h3 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .benefit-card p {
+            color: var(--color-gray);
+            line-height: 1.7;
+        }
+
+        /* Problem/Solution Section */
+        .problem-solution {
+            background: rgba(10, 14, 39, 0.4);
+            border-top: 1px solid var(--color-border);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .comparison-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--color-border);
+            border-radius: 20px;
+            padding: 3rem;
+        }
+
+        .comparison-card h3 {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .comparison-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .comparison-card.today .comparison-icon {
+            background: rgba(255, 61, 113, 0.2);
+        }
+
+        .comparison-card.twinfab .comparison-icon {
+            background: var(--gradient-primary);
+        }
+
+        .comparison-list {
+            list-style: none;
+        }
+
+        .comparison-list li {
+            padding: 1.2rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: start;
+            gap: 1rem;
+        }
+
+        .comparison-list li:last-child {
+            border-bottom: none;
+        }
+
+        .list-marker {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 2px;
+        }
+
+        .comparison-card.today .list-marker {
+            background: rgba(255, 61, 113, 0.2);
+            color: var(--color-accent);
+        }
+
+        .comparison-card.twinfab .list-marker {
+            background: rgba(10, 79, 255, 0.2);
+            color: var(--color-secondary);
+        }
+
+        /* Technology Platform */
+        .tech-platform {
+            background: var(--color-darker);
+        }
+
+        .tech-visual {
+            background: linear-gradient(135deg, rgba(10, 14, 39, 0.9) 0%, rgba(10, 14, 39, 0.6) 100%);
+            border: 1px solid var(--color-border);
+            border-radius: 24px;
+            padding: 4rem;
+            margin-top: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tech-visual::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(0, 217, 255, 0.1) 0%, transparent 70%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+
+        .tech-flow {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .tech-node {
+            text-align: center;
+            position: relative;
+        }
+
+        .tech-node-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient-primary);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 2rem;
+            box-shadow: 0 10px 40px rgba(10, 79, 255, 0.3);
+        }
+
+        .tech-node-label {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .tech-arrow {
+            font-size: 2rem;
+            color: var(--color-secondary);
+        }
+
+        .tech-features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+
+        .tech-feature {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .tech-feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .tech-feature h4 {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .tech-feature p {
+            color: var(--color-gray);
+            font-size: 0.95rem;
+        }
+
+        /* About Section */
+        .about-section {
+            background: rgba(10, 14, 39, 0.4);
+            border-top: 1px solid var(--color-border);
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 5rem;
+            align-items: center;
+            margin-top: 3rem;
+        }
+
+        .about-content h3 {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            line-height: 1.3;
+        }
+
+        .about-content p {
+            color: var(--color-gray);
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 1.5rem;
+        }
+
+        .about-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-label {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--color-light);
+        }
+
+        .stat-value {
+            font-size: 0.9rem;
+            color: var(--color-gray);
+            margin-top: 0.5rem;
+        }
+
+        /* Contact Section */
+        .contact-section {
+            background: var(--color-darker);
+        }
+
+        .contact-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 4rem;
+            margin-top: 3rem;
+        }
+
+        .contact-info h3 {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .contact-info p {
+            color: var(--color-gray);
+            line-height: 1.7;
+            margin-bottom: 2rem;
+        }
+
+        .contact-methods {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .contact-method {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--color-border);
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .contact-method:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--color-primary);
+        }
+
+        .contact-method-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .contact-method a {
+            color: var(--color-light);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .contact-form {
+            background: rgba(10, 14, 39, 0.6);
+            border: 1px solid var(--color-border);
+            border-radius: 20px;
+            padding: 3rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        input, select, textarea {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--color-border);
+            border-radius: 10px;
+            padding: 0.9rem 1.2rem;
+            color: var(--color-light);
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: var(--gradient-primary);
+            color: white;
+            padding: 1.1rem;
+            border-radius: 10px;
+            border: none;
+            font-weight: 600;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 30px rgba(10, 79, 255, 0.3);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(10, 79, 255, 0.4);
+        }
+
+        /* Footer */
+        footer {
+            background: var(--color-darker);
+            border-top: 1px solid var(--color-border);
+            padding: 4rem 2rem 2rem;
+        }
+
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-brand {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .footer-tagline {
+            color: var(--color-gray);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .footer-section h4 {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .footer-links a {
+            color: var(--color-gray);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .footer-links a:hover {
+            color: var(--color-secondary);
+        }
+
+        .footer-bottom {
+            padding-top: 2rem;
+            border-top: 1px solid var(--color-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--color-gray);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            h1 {
+                font-size: 3.5rem;
+            }
+
+            h2 {
+                font-size: 2.8rem;
+            }
+
+            .hero-container,
+            .about-grid,
+            .comparison-grid,
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tech-flow {
+                grid-template-columns: 1fr;
+            }
+
+            .tech-arrow {
+                transform: rotate(90deg);
+            }
+
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            h2 {
+                font-size: 2rem;
+            }
+
+            section {
+                padding: 4rem 1.5rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tech-features {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Scroll Animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <div class="grain-overlay"></div>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="nav-container">
+            <div class="logo">TwinFab</div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#benefits">Benefits</a></li>
+                <li><a href="#technology">Technology</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact" class="cta-button">Request Demo</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-container">
+            <div class="hero-content">
+                <div class="eyebrow">Operational Digital Twins • Physics + AI</div>
+                <h1>Transform Cleanroom Operations with Real-Time Intelligence</h1>
+                <p class="hero-description">
+                    TwinFab creates living digital twins that unify physics simulation, AI models, and live sensor data—empowering semiconductor fabs to predict risks, optimize performance, and act with precision.
+                </p>
+                <div class="hero-buttons">
+                    <a href="#contact" class="btn-primary">Request a Demo</a>
+                    <a href="#technology" class="btn-secondary">Explore Platform</a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="digital-twin-viz">
+                    <div class="viz-grid">
+                        <div class="viz-card">
+                            <div class="viz-icon">📊</div>
+                            <div class="viz-title">Virtual Sensing</div>
+                            <div class="viz-desc">Real-time visibility beyond physical sensors</div>
+                        </div>
+                        <div class="viz-card">
+                            <div class="viz-icon">🎯</div>
+                            <div class="viz-title">Predictive Alerts</div>
+                            <div class="viz-desc">Detect contamination risk before impact</div>
+                        </div>
+                        <div class="viz-card">
+                            <div class="viz-icon">⚡</div>
+                            <div class="viz-title">What-If Testing</div>
+                            <div class="viz-desc">Simulate changes before deployment</div>
+                        </div>
+                        <div class="viz-card">
+                            <div class="viz-icon">🔄</div>
+                            <div class="viz-title">Continuous Sync</div>
+                            <div class="viz-desc">Models aligned with real-time data</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefits Section -->
+    <section id="benefits">
+        <div class="section-container">
+            <div class="section-header fade-in">
+                <div class="section-label">Impact</div>
+                <h2>Drive Efficiency, Reduce Risk, Maximize Yield</h2>
+                <p class="section-description">
+                    Move from reactive troubleshooting to predictive control with a digital twin that continuously learns from your operations.
+                </p>
+            </div>
+            <div class="benefits-grid">
+                <div class="benefit-card fade-in">
+                    <div class="benefit-icon">🛡️</div>
+                    <h3>Prevent Yield Loss</h3>
+                    <p>Detect contamination risk early with zone-level monitoring and virtual sensors. Intervene before defects propagate across your production line.</p>
+                </div>
+                <div class="benefit-card fade-in">
+                    <div class="benefit-icon">⏱️</div>
+                    <h3>Reduce Downtime</h3>
+                    <p>Forecast filter and asset health with predictive analytics. Schedule maintenance proactively based on actual conditions, not blind timelines.</p>
+                </div>
+                <div class="benefit-card fade-in">
+                    <div class="benefit-icon">⚙️</div>
+                    <h3>Optimize Efficiency</h3>
+                    <p>Simulate what-if scenarios to test fan speeds, airflow patterns, and layout changes. Improve performance and reduce energy consumption safely.</p>
+                </div>
+                <div class="benefit-card fade-in">
+                    <div class="benefit-icon">✅</div>
+                    <h3>Operate with Confidence</h3>
+                    <p>Transform complex cleanroom dynamics into clear, actionable recommendations. Make informed decisions backed by real-time physics and data.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem/Solution Section -->
+    <section class="problem-solution">
+        <div class="section-container">
+            <div class="section-header fade-in">
+                <div class="section-label">The Challenge</div>
+                <h2>Close the Blind Zone in Cleanroom Control</h2>
+                <p class="section-description">
+                    Contamination and filtration drift develop long before alarms trigger. Traditional methods create blind spots where yield risk accumulates unseen.
+                </p>
+            </div>
+            <div class="comparison-grid">
+                <div class="comparison-card today fade-in">
+                    <h3>
+                        <span class="comparison-icon">⚠️</span>
+                        Traditional Approach
+                    </h3>
+                    <ul class="comparison-list">
+                        <li>
+                            <span class="list-marker">✕</span>
+                            <span>Manual audits are intermittent and prone to errors</span>
+                        </li>
+                        <li>
+                            <span class="list-marker">✕</span>
+                            <span>Blind schedules replace filters by time, not condition</span>
+                        </li>
+                        <li>
+                            <span class="list-marker">✕</span>
+                            <span>Lagging alarms trigger after impact has started</span>
+                        </li>
+                        <li>
+                            <span class="list-marker">✕</span>
+                            <span>Sparse sensors leave critical zones unmonitored</span>
+                        </li>
+                        <li>
+                            <span class="list-marker">✕</span>
+                            <span>Reactive troubleshooting when problems escalate</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="comparison-card twinfab fade-in">
+                    <h3>
+                        <span class="comparison-icon">✨</span>
+                        TwinFab Platform
+                    </h3>
+                    <ul class="comparison-list">
+                        <li>
+                            <span class="list-marker">✓</span>
+                            <span>Instant visibility with zone-level risk maps</span>
+                        </li>
+                        <li>
+                            <span class="list-marker">✓</span>
+                            <span>Predictive control forecasts drift and failure risk</span>
+                        </li>
+                        <li>
+                            <span class="list-marker">✓</span>
+                            <span>Virtual sensors fill gaps between physical gauges</span>
+                        </li>
+                        <li>
+                            <span class="list-marker">✓</span>
+                            <span>What-if simulation validates changes before deployment</span>
+                        </li>
+                        <li>
+                            <span class="list-marker">✓</span>
+                            <span>Proactive intervention guided by real-time intelligence</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Platform -->
+    <section class="tech-platform" id="technology">
+        <div class="section-container">
+            <div class="section-header fade-in">
+                <div class="section-label">Platform</div>
+                <h2>Physics-Grade Simulation Meets AI Intelligence</h2>
+                <p class="section-description">
+                    Our digital twin continuously fuses live sensor feeds with physics models and AI inference to deliver real-time operational insights.
+                </p>
+            </div>
+            <div class="tech-visual fade-in">
+                <div class="tech-flow">
+                    <div class="tech-node">
+                        <div class="tech-node-icon">🏭</div>
+                        <div class="tech-node-label">Real Fab<br>Sensors</div>
+                    </div>
+                    <div class="tech-arrow">→</div>
+                    <div class="tech-node">
+                        <div class="tech-node-icon">🔄</div>
+                        <div class="tech-node-label">Data<br>Ingestion</div>
+                    </div>
+                    <div class="tech-arrow">→</div>
+                    <div class="tech-node">
+                        <div class="tech-node-icon">🧮</div>
+                        <div class="tech-node-label">Physics + AI<br>Engine</div>
+                    </div>
+                    <div class="tech-arrow">→</div>
+                    <div class="tech-node">
+                        <div class="tech-node-icon">📡</div>
+                        <div class="tech-node-label">Predictive<br>Insights</div>
+                    </div>
+                </div>
+                <div class="tech-features">
+                    <div class="tech-feature fade-in">
+                        <div class="tech-feature-icon">👁️</div>
+                        <h4>Instant Visibility</h4>
+                        <p>Virtual sensors and zone-level risk maps reveal conditions where physical sensors don't exist</p>
+                    </div>
+                    <div class="tech-feature fade-in">
+                        <div class="tech-feature-icon">🎯</div>
+                        <h4>Predictive Control</h4>
+                        <p>Identify risk trends and forecast failures before they escalate into yield-impacting events</p>
+                    </div>
+                    <div class="tech-feature fade-in">
+                        <div class="tech-feature-icon">🔄</div>
+                        <h4>Continuous Alignment</h4>
+                        <p>Models stay synchronized with reality through real-time data fusion and automated calibration</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about-section" id="about">
+        <div class="section-container">
+            <div class="about-grid">
+                <div class="about-content fade-in">
+                    <h3>Building Operational Intelligence for Cleanrooms</h3>
+                    <p>
+                        TwinFab creates living digital twins grounded in physics and accelerated by AI. Our platform enables cleanroom teams to spot early contamination risk, test changes safely, and act faster—without waiting for slow audits or lengthy experiments.
+                    </p>
+                    <p>
+                        We serve semiconductor fabs, filtration OEMs, and advanced manufacturing cleanrooms with a mission to prevent contamination events, reduce downtime, and drive operational efficiency through real-time intelligence.
+                    </p>
+                    <p>
+                        Our approach combines first-principles physics with machine learning, validated with domain experts and measured baselines. Built for practical deployment, not research demos.
+                    </p>
+                </div>
+                <div class="about-stats fade-in">
+                    <div class="stat-card">
+                        <div class="stat-icon">🎯</div>
+                        <div class="stat-label">Mission</div>
+                        <div class="stat-value">Prevent contamination, reduce downtime, maximize efficiency</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🔮</div>
+                        <div class="stat-label">Vision</div>
+                        <div class="stat-value">Smart fabs powered by real-time digital twins</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-label">Delivery</div>
+                        <div class="stat-value">Risk maps, predictions, actionable recommendations</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-label">Trust</div>
+                        <div class="stat-value">Physics + AI validated by domain experts</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact-section" id="contact">
+        <div class="contact-container">
+            <div class="section-header fade-in">
+                <div class="section-label">Get Started</div>
+                <h2>Ready to Transform Your Operations?</h2>
+                <p class="section-description">
+                    Request a demo or start a pilot. We'll respond within 1 business day.
+                </p>
+            </div>
+            <div class="contact-grid">
+                <div class="contact-info fade-in">
+                    <h3>Get in Touch</h3>
+                    <p>Whether you're interested in a demo, pilot, partnership, or careers—we'd love to hear from you.</p>
+                    <div class="contact-methods">
+                        <div class="contact-method">
+                            <div class="contact-method-icon">✉️</div>
+                            <div>
+                                <a href="mailto:contact@twinfab.ai">contact@twinfab.ai</a>
+                            </div>
+                        </div>
+                        <div class="contact-method">
+                            <div class="contact-method-icon">💼</div>
+                            <div>
+                                <a href="https://www.linkedin.com/company/twinfab-inc/" target="_blank">LinkedIn</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="contact-form fade-in">
+                    <form>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="name">Full Name</label>
+                                <input type="text" id="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Work Email</label>
+                                <input type="email" id="email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="company">Company</label>
+                                <input type="text" id="company">
+                            </div>
+                            <div class="form-group">
+                                <label for="role">Role</label>
+                                <input type="text" id="role">
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="interest">I'm interested in</label>
+                                <select id="interest">
+                                    <option value="demo">Demo</option>
+                                    <option value="pilot">Pilot</option>
+                                    <option value="partnership">Partnership</option>
+                                    <option value="careers">Careers</option>
+                                </select>
+                            </div>
+                            <div class="form-group full-width">
+                                <label for="message">Message</label>
+                                <textarea id="message"></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="submit-btn">Send Message</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-brand">TwinFab</div>
+                    <p class="footer-tagline">AI-powered operational digital twins for semiconductor cleanrooms and advanced manufacturing.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Pages</h4>
+                    <ul class="footer-links">
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#benefits">Benefits</a></li>
+                        <li><a href="#technology">Technology</a></li>
+                        <li><a href="#about">About</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Company</h4>
+                    <ul class="footer-links">
+                        <li><a href="#about">About TwinFab</a></li>
+                        <li><a href="https://www.linkedin.com/company/twinfab-inc/" target="_blank">LinkedIn</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <ul class="footer-links">
+                        <li><a href="#contact">Request Demo</a></li>
+                        <li><a href="mailto:contact@twinfab.ai">contact@twinfab.ai</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div>© 2026 TwinFab, Inc. All rights reserved.</div>
+                <div><a href="#home" style="color: var(--color-gray); text-decoration: none;">Back to top ↑</a></div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Form submission (placeholder)
+        document.querySelector('form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Thank you for your interest! We will contact you within 1 business day.');
+        });
+    </script>
+</body>
+</html>
